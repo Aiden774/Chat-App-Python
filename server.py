@@ -1,4 +1,5 @@
 import socket
+import threading
 
 server = socket.socket()
 server.bind(("localhost", 9999))
@@ -9,14 +10,29 @@ print("Waiting for connection...")
 client_socket, address = server.accept()
 print("Connected to:", address)
 
-# 🔥 Receive messages continuously
-while True:
-    message = client_socket.recv(1024).decode()
+# 🔥 Receive messages
+def receive_messages():
+    while True:
+        try:
+            message = client_socket.recv(1024).decode()
+            if not message:
+                break
+            print("\nClient:", message)
+        except:
+            break
 
-    if not message:
+# 🔥 Start receiving thread
+thread = threading.Thread(target=receive_messages)
+thread.start()
+
+# 🔥 Send messages
+while True:
+    message = input("You: ")
+
+    if message.lower() == "bye":
         break
 
-    print("Client:", message)
+    client_socket.send(message.encode())
 
 client_socket.close()
 server.close()
