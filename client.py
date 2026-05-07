@@ -1,10 +1,9 @@
-
 import socket
 
 client = socket.socket()
-
 client.connect(("localhost", 9999))
 
-print("Connected to server!")
+# 🔥 Send ONE message
+client.send("Hello Server!".encode())
 
 client.close()
