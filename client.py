@@ -4,32 +4,30 @@ import threading
 client = socket.socket()
 client.connect(("localhost", 9999))
 
-# 🔥 take username
 username = input("Enter your username: ")
 client.send(username.encode())
 
-# 🔥 receive messages
-def receive_messages():
+def receive():
     while True:
         try:
             message = client.recv(1024).decode()
-            if not message:
-                break
-            print(f"\n{message}")
+            print(message)
         except:
             break
 
-thread = threading.Thread(target=receive_messages)
-thread.start()
+def write():
+    while True:
+        message = input()
 
-# 🔥 send messages
-while True:
-    message = input("You: ")
+        if message.lower() == "bye":
+            client.close()
+            break
 
-    if message.lower() == "bye":
-        break
+        full_message = f"{username}: {message}"
+        client.send(full_message.encode())
 
-    full_message = f"{username}: {message}"
-    client.send(full_message.encode())
+thread1 = threading.Thread(target=receive)
+thread1.start()
 
-client.close()
+thread2 = threading.Thread(target=write)
+thread2.start()

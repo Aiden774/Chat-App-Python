@@ -3,40 +3,62 @@ import threading
 
 server = socket.socket()
 server.bind(("localhost", 9999))
-server.listen(1)
+server.listen()
 
-print("Waiting for connection...")
+print("Server started... Waiting for connections...")
 
-client_socket, address = server.accept()
-print("Connected to:", address)
+clients = []
+usernames = []
 
-# 🔥 receive username first
-username = client_socket.recv(1024).decode()
-print(f"{username} joined the chat!")
+# 🔥 send to all clients
+def broadcast(message):
+    for client in clients:
+        try:
+            client.send(message)
+        except:
+            pass
 
-# 🔥 receive messages
-def receive_messages():
+# 🔥 handle each client
+def handle_client(client):
     while True:
         try:
-            message = client_socket.recv(1024).decode()
+            message = client.recv(1024)
+
             if not message:
                 break
-            print(f"\n{message}")
+
+            broadcast(message)
+
         except:
             break
 
-thread = threading.Thread(target=receive_messages)
-thread.start()
+    # 🔥 remove client when disconnected
+    if client in clients:
+        index = clients.index(client)
+        clients.remove(client)
+        client.close()
 
-# 🔥 send messages
-while True:
-    message = input("You: ")
+        username = usernames[index]
+        usernames.remove(username)
 
-    if message.lower() == "bye":
-        break
+        print(f"{username} disconnected.")
+        broadcast(f"{username} left the chat!".encode())
 
-    full_message = f"Server: {message}"
-    client_socket.send(full_message.encode())
+# 🔥 accept new clients
+def receive():
+    while True:
+        client, address = server.accept()
+        print("Connected with", address)
 
-client_socket.close()
-server.close()
+        username = client.recv(1024).decode()
+
+        usernames.append(username)
+        clients.append(client)
+
+        print(f"{username} joined the chat!")
+        broadcast(f"{username} joined the chat!".encode())
+
+        thread = threading.Thread(target=handle_client, args=(client,))
+        thread.start()
+
+receive()
