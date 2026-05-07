@@ -3,7 +3,13 @@ import socket
 client = socket.socket()
 client.connect(("localhost", 9999))
 
-# 🔥 Send ONE message
-client.send("Hello Server!".encode())
+# 🔥 Send messages continuously
+while True:
+    message = input("You: ")
+
+    if message.lower() == "bye":
+        break
+
+    client.send(message.encode())
 
 client.close()
