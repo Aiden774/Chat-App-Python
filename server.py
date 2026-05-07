@@ -10,7 +10,7 @@ print("Server started... Waiting for connections...")
 clients = []
 usernames = []
 
-# 🔥 send to all clients
+# 🔥 send message to all clients
 def broadcast(message):
     for client in clients:
         try:
@@ -27,12 +27,19 @@ def handle_client(client):
             if not message:
                 break
 
+            decoded_msg = message.decode()
+
+            # 🔥 detect if user is leaving
+            if "left the chat" in decoded_msg:
+                
+                break
+
             broadcast(message)
 
         except:
             break
 
-    # 🔥 remove client when disconnected
+    # 🔥 remove client safely
     if client in clients:
         index = clients.index(client)
         clients.remove(client)
@@ -61,4 +68,5 @@ def receive():
         thread = threading.Thread(target=handle_client, args=(client,))
         thread.start()
 
+# 🔥 start server
 receive()

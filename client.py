@@ -13,6 +13,8 @@ def receive():
             message = client.recv(1024).decode()
             print(message)
         except:
+            print("\nDisconnected from server.")
+
             break
 
 def write():
@@ -20,6 +22,7 @@ def write():
         message = input()
 
         if message.lower() == "bye":
+            client.send(f"{username} left the chat!".encode())
             client.close()
             break
 
