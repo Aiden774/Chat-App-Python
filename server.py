@@ -10,29 +10,33 @@ print("Waiting for connection...")
 client_socket, address = server.accept()
 print("Connected to:", address)
 
-# 🔥 Receive messages
+# 🔥 receive username first
+username = client_socket.recv(1024).decode()
+print(f"{username} joined the chat!")
+
+# 🔥 receive messages
 def receive_messages():
     while True:
         try:
             message = client_socket.recv(1024).decode()
             if not message:
                 break
-            print("\nClient:", message)
+            print(f"\n{message}")
         except:
             break
 
-# 🔥 Start receiving thread
 thread = threading.Thread(target=receive_messages)
 thread.start()
 
-# 🔥 Send messages
+# 🔥 send messages
 while True:
     message = input("You: ")
 
     if message.lower() == "bye":
         break
 
-    client_socket.send(message.encode())
+    full_message = f"Server: {message}"
+    client_socket.send(full_message.encode())
 
 client_socket.close()
 server.close()
